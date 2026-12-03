@@ -11,9 +11,20 @@
 
 # Cotorreando: dictado por voz para Windows
 
-Hablas y el texto aparece donde tengas el cursor: en el navegador, en el editor, en el chat, donde
-sea. Así de fácil. Cotorreando es dictado por voz gratis y de código abierto: convierte tu voz a
-texto en casi cualquier programa de Windows.
+Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palabras: aprende tu voz con unos 2,4 minutos de lectura. Hablas y el texto aparece donde tengas el cursor: en el navegador, en el editor, en el chat, donde sea. Así de fácil, en casi cualquier programa de Windows.
+
+## Lo que la distingue
+
+- **Aprende tu voz.** Lees 12 textos cortos y se entrena un adaptador LoRA en tu PC. Solo se usa si mejoró el reconocimiento. Ver [Entrenar tu voz](#entrenar-tu-voz-lora).
+- **Aprende tus palabras y tus correcciones.** Aprende de lo que corriges y de tus palabras difíciles. Es opcional, y lo que guarda va cifrado. Ver [Privacidad](docs/PRIVACIDAD.md).
+- **Todo en tu computadora.** Sin nube, sin cuentas y sin telemetría; tus datos guardados van cifrados. Ver [Privacidad](docs/PRIVACIDAD.md).
+- **Escribe mientras hablas.** El texto sale durante la frase y solo se corrigen las últimas palabras. Ver [La cotorra en pantalla](#la-cotorra-en-pantalla).
+- **Cuatro modos de escucha.** Micrófono abierto, pulsar para hablar, activación por voz o con «oye cotorro». Ver [Cómo te escucha](#cómo-te-escucha).
+- **Cancela el eco.** Quita el eco de tus bocinas, y si tecleas suelta la frase para no escribirte encima. Ver [Cómo te escucha](#cómo-te-escucha).
+- **25 idiomas**, con puntuación y mayúsculas.
+- **Arte hecho a mano.** La cotorra se dibujó a mano. Ver [Identidad](docs/IDENTIDAD.md).
+- **Modelo propio e instalador sin permisos de administrador.** Ver [Usar tu propio modelo](#usar-tu-propio-modelo).
+- **Gratis y de código abierto**, con licencia MIT. Ver [Preguntas frecuentes](#preguntas-frecuentes).
 
 Todo pasa en tu computadora. Sin nube, sin cuentas y sin telemetría. Solo se conecta a internet
 para bajar los modelos y, una vez al día, para ver si hay versión nueva. Si decides entrenar tu voz,
@@ -63,6 +74,15 @@ hablas y lo pone 12 dB arriba.
 
 El audio pasa por el procesador de WebRTC, que quita ruido, cancela el eco de tus bocinas y ajusta
 el volumen solo. Así no se pone a escribir lo que dice el video que tienes abierto.
+
+## Entrenar tu voz (LoRA)
+
+Mientras más te conoce, mejor te entiende. En el menú elige **Calibrar mi voz…**, o ve a
+**Opciones → Modelo**: lees en voz alta 12 textos cortos, unos 2,4 minutos por cada idioma que
+elegiste al empezar (cualquiera de los 25 que entiende el modelo), y con eso se entrena un adaptador LoRA para el modelo.
+
+Para entrenar hacen falta PyTorch y NeMo (~6 GB). **No vienen incluidos**: la app te avisa y los
+instala aparte, solo si tú se lo pides. Los detalles están en [docs/LORA.md](docs/LORA.md).
 
 ## Preguntas frecuentes
 
@@ -150,15 +170,6 @@ Arma `dist\cotorreando.dist\Cotorreando.exe` con Nuitka y el instalador
 
 Usa `onnxruntime-directml`, que corre en CPU y aprovecha cualquier GPU con DirectX 12 si activas
 «Usar GPU» en Opciones.
-
-## Entrenar tu voz (LoRA)
-
-Mientras más te conoce, mejor te entiende. En el menú elige **Calibrar mi voz…**, o ve a
-**Opciones → Modelo**: lees en voz alta 12 textos cortos, unos 3 minutos por cada idioma que
-elegiste al empezar (cualquiera de los 25 que entiende el modelo), y con eso se entrena un adaptador LoRA para el modelo.
-
-Para entrenar hacen falta PyTorch y NeMo (~6 GB). **No vienen incluidos**: la app te avisa y los
-instala aparte, solo si tú se lo pides. Los detalles están en [docs/LORA.md](docs/LORA.md).
 
 ## Documentación
 
