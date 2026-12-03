@@ -11,7 +11,7 @@
 
 # Cotorreando: dictado por voz para Windows
 
-Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palabras: aprende tu voz con unos 2,4 minutos de lectura. Hablas y el texto aparece donde tengas el cursor: en el navegador, en el editor, en el chat, donde sea. Así de fácil, en casi cualquier programa de Windows.
+Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palabras: aprende tu voz con menos de 3 minutos de lectura. Hablas y el texto aparece donde tengas el cursor: en el navegador, en el editor, en el chat, donde sea. Así de fácil, en casi cualquier programa de Windows.
 
 ## Lo que la distingue
 
