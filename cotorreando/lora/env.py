@@ -89,12 +89,17 @@ def _stream(cmd: list[str], log, payload: bytes | None = None, extra_env: dict |
         except OSError:  # the process ended first; its exit code tells why
             pass
 
+    feeder = None
     if payload is not None:
-        threading.Thread(target=feed, daemon=True).start()
+        feeder = threading.Thread(target=feed, daemon=True)
+        feeder.start()
     for raw in proc.stdout:
         line = raw.decode("utf-8", "replace")
         log(line.rstrip())
-    if proc.wait():
+    failed = proc.wait()
+    if feeder is not None:
+        feeder.join()  # the caller may wipe payload only when nothing is still writing it
+    if failed:
         raise RuntimeError(f"{cmd[0]} exited with {proc.returncode}")
 
 

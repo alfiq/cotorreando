@@ -139,3 +139,24 @@ desinstalador. Si quieres recuperar ese espacio, bórrala a mano.
 
 Abre un issue en <https://github.com/alfiq/cotorreando/issues>. El código es abierto, así que no
 tienes que creernos: todo lo de esta página lo puedes comprobar en el repositorio.
+
+## Lo que el cifrado no cubre
+
+El cifrado protege lo que está guardado, pero tiene límites que conviene conocer.
+
+- **Los modelos de voz entrenados (`models\adapters`) no van cifrados.** Hacen falta para dictar
+  sin pedir la contraseña. De ellos se podría sacar algo de tu voz y de lo que leíste; la tabla de
+  «Qué guarda y dónde» ya lo indica.
+- **Mientras la bóveda está abierta**, los datos descifrados y la clave viven en la memoria RAM.
+  Windows puede pasar esa memoria al archivo de paginación o, al hibernar, al archivo de
+  hibernación. Los dos están en el disco. Parte de esa memoria la manejan Python o librerías
+  externas, y no se puede borrar a mano.
+
+Hacemos lo posible: la app cierra la bóveda cuando Windows avisa que se va a dormir, que cierras
+sesión o que se apaga, y llena de ceros el audio descifrado que ya no usa. Un apagado de golpe o un
+corte de luz no avisa, y en ese caso la app no puede hacer nada.
+
+Si quieres que tus datos no queden jamás en el disco:
+
+- Evita la hibernación. Apaga la computadora en vez de hibernarla.
+- Cifra el disco completo con la función de cifrado que ofrezca tu sistema operativo.

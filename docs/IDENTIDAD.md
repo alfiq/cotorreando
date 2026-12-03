@@ -83,6 +83,7 @@ Definida en `STYLE` y `apply_theme()` de `cotorreando/dialogs/base.py`.
 | Selección de menú y lista | `#2a342d` | — |
 | Bordes y separadores | `#262e28`, `#29322b`, `#303a32`, `#333d36`, `#38433b` | decorativos |
 | Pantalla de calibración | `#0d110e` | `#f3f6f4` 17,5:1; `#54d7a3` 10,5:1; `#8b998e` 6,4:1 |
+| Globito de la esfera (`palette.BUBBLE`) | `#1d241f` al 90 % | Texto `#e8ece9` 13,3:1 sobre tarjeta; borde menta `#54d7a3` |
 
 ## Reglas de la interfaz
 
@@ -111,6 +112,8 @@ Definida en `STYLE` y `apply_theme()` de `cotorreando/dialogs/base.py`.
   dentro y un brillo blanco translúcido.
 - Desactivado: `palette.OFF`, gris. El anillo de carga usa ese gris al 35 % como pista y
   `plumage(t)` como trazo.
+- Globito de la esfera (`TipBubble`): `palette.BUBBLE` con borde `palette.LINK` y texto
+  `palette.TEXT`; sus plumitas salen de `PLUMAGE`. Aparece tras una espera larga y se oculta solo.
 - Bandeja (`cotorreando/app.py`, `_tray_icon`): círculo `palette.ACCENT` activo y `palette.OFF`
   desactivado.
 
@@ -188,7 +191,7 @@ importa en vez de escribir un hex. Fuera de ese archivo no debe haber colores es
 |---|---|
 | `cotorreando/assets/parrot.png` | Nada: es el dibujo del que sale la paleta |
 | `cotorreando/dialogs/base.py` (`STYLE`, `apply_theme`) | Toda la interfaz, con `%(NOMBRE)s` en la hoja de estilo |
-| `cotorreando/blob.py` | `PLUMAGE`, `ORB`, `OFF` |
+| `cotorreando/blob.py` | `PLUMAGE`, `ORB`, `OFF`, `BUBBLE`, `TEXT`, `LINK` |
 | `cotorreando/app.py` (`_tray_icon`) | `ACCENT`, `OFF` |
 | `cotorreando/lora/screen.py`, `cotorreando/lora/ui.py` | `DEEP`, `TITLE`, `LINK`, `MUTED` |
 | `scripts/banner.py`, `scripts/palette.py` | Banner del README e imagen de la paleta |

@@ -70,6 +70,7 @@ CLOSE_HOVER = BRICK  # with WHITE text, 4.8:1
 CLOSE_PRESSED = GARNET
 ORB = "#aa105c3e"  # the blob's glass: deep parrot green, translucent (#AARRGGBB)
 OFF = "#808086"  # blob and tray when switched off
+BUBBLE = "#e61d241f"  # the blob's hover bubble: CARD at 90 %, so the blob shows through (#AARRGGBB)
 
 # README badges: shields.io always writes white text, so these are darker plumage tones.
 BADGE_LICENSE = "#157f35"

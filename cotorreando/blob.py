@@ -19,7 +19,7 @@ import ctypes.wintypes
 import math
 import time
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -45,6 +45,15 @@ MIN_RINGS = 24
 # it claims its place again now and then.
 RAISE_MS = 2000
 TIPS = ("blob_tip0", "blob_tip1", "blob_tip2")
+# The hover bubble is a secret: it waits longer than a native tooltip would, and only shows
+# to someone who rests the pointer on the blob on purpose.
+TIP_DELAY_MS = 800
+TIP_S = 1.5  # the whole bubble, feathers included, then it hides
+BUBBLE_WIDTH, BUBBLE_PAD, BUBBLE_RADIUS, BUBBLE_GAP = 220, 12, 10, 8
+FALL = 70  # room under the bubble for the feathers to drift down into
+# (place along the bubble's bottom edge, 0..1; delay in seconds) for each falling feather.
+FEATHERS = ((0.15, 0.0), (0.4, 0.12), (0.62, 0.05), (0.85, 0.18))
+FEATHER_LIFE, FEATHER_LENGTH = 1.0, 16.0
 HWND_TOPMOST, HWND_NOTOPMOST, GW_HWNDPREV = -1, -2, 3
 SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x1, 0x2, 0x10
 user32 = ctypes.windll.user32
@@ -61,10 +70,12 @@ class Blob(QWidget):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
-        # The blob never takes focus, and Qt hides tips of inactive windows unless told otherwise.
-        self.setAttribute(Qt.WA_AlwaysShowToolTips)
         self.hotkey = ""
         self._tip = -1
+        self._bubble = TipBubble(self)
+        self._tip_timer = QTimer(self, interval=TIP_DELAY_MS)
+        self._tip_timer.setSingleShot(True)
+        self._tip_timer.timeout.connect(self._show_bubble)
         self.set_size(size)
         self.enabled = True
         self.writing = False
@@ -132,8 +143,21 @@ class Blob(QWidget):
         return tr("blob_tip_hotkey", tip=tip, hotkey=self.hotkey) if self.hotkey else tip
 
     def enterEvent(self, event) -> None:
-        self.setToolTip(self.next_tip())
+        if self._drag_offset is None:
+            self._tip_timer.start()
         super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._tip_timer.stop()  # left too soon: the bubble never appears
+        super().leaveEvent(event)
+
+    def hideEvent(self, event) -> None:
+        self._tip_timer.stop()
+        self._bubble.hide()
+        super().hideEvent(event)
+
+    def _show_bubble(self) -> None:
+        self._bubble.say(self.next_tip(), self.geometry())
 
     # -- state ----------------------------------------------------------------
 
@@ -357,6 +381,8 @@ class Blob(QWidget):
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
+            self._tip_timer.stop()  # dragging: no bubble, and any open one goes
+            self._bubble.hide()
             self._drag_offset = e.globalPosition() - self._pos
             self._wake()
         elif e.button() == Qt.RightButton:
@@ -370,6 +396,87 @@ class Blob(QWidget):
         if e.button() == Qt.LeftButton and self._drag_offset is not None:
             self._drag_offset = None
             self.moved.emit(round(self._target.x()), round(self._target.y()))
+
+
+class TipBubble(QWidget):
+    """The hover bubble: a line of text, and a few feathers that drift off its edge and fade.
+
+    It never takes focus or clicks, so the pointer and the drag go straight to the blob.
+    The blob shows it after its wait, and it hides itself after TIP_S seconds.
+    """
+
+    def __init__(self, parent: QWidget):
+        super().__init__(
+            parent,
+            Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.Tool
+            | Qt.WindowDoesNotAcceptFocus
+            | Qt.WindowTransparentForInput,
+        )
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.text = ""
+        self._t0 = 0.0
+        self._timer = QTimer(self, interval=16, timeout=self._step)
+
+    def say(self, text: str, blob: QRect) -> None:
+        """Shows ``text`` above ``blob``, or below it when there is no room over it."""
+        self.text = text
+        self._t0 = time.monotonic()
+        text_h = (
+            self.fontMetrics()
+            .boundingRect(QRect(0, 0, BUBBLE_WIDTH - 2 * BUBBLE_PAD, 10000), Qt.TextWordWrap, text)
+            .height()
+        )
+        bubble_h = text_h + 2 * BUBBLE_PAD
+        area = QApplication.screenAt(blob.center()) or QApplication.primaryScreen()
+        area = area.availableGeometry()
+        x = min(max(blob.center().x() - BUBBLE_WIDTH // 2, area.left()), area.right() - BUBBLE_WIDTH + 1)
+        above = blob.top() - bubble_h - BUBBLE_GAP >= area.top()
+        y = blob.top() - bubble_h - BUBBLE_GAP if above else blob.bottom() + BUBBLE_GAP
+        self.setFixedSize(BUBBLE_WIDTH, bubble_h + FALL)
+        self.move(x, y)
+        self.setWindowOpacity(0.0)
+        self.show()
+        self._timer.start()
+        self.update()
+
+    def _step(self) -> None:
+        t = time.monotonic() - self._t0
+        if t >= TIP_S:
+            self._timer.stop()
+            self.hide()
+            return
+        # Fades in quickly, then out over the last moments.
+        self.setWindowOpacity(min(1.0, t / 0.15, (TIP_S - t) / 0.3))
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        bubble_h = self.height() - FALL
+        body = QRectF(0.5, 0.5, self.width() - 1, bubble_h - 1)
+        p.setPen(QPen(QColor(palette.LINK), 1))
+        p.setBrush(QColor(palette.BUBBLE))
+        p.drawRoundedRect(body, BUBBLE_RADIUS, BUBBLE_RADIUS)
+        p.setPen(QColor(palette.TEXT))
+        p.drawText(
+            body.adjusted(BUBBLE_PAD, BUBBLE_PAD, -BUBBLE_PAD, -BUBBLE_PAD), Qt.AlignCenter | Qt.TextWordWrap, self.text
+        )
+        t = time.monotonic() - self._t0
+        for i, (place, delay) in enumerate(FEATHERS):
+            age = t - delay
+            if not 0 < age < FEATHER_LIFE:
+                continue
+            x = self.width() * place + 10 * math.sin(4 * age + i * 1.7)
+            y = bubble_h - 2 + 40 * age + 30 * age * age  # falls, speeding up a little
+            color = plumage(i + age * 2)
+            color.setAlphaF(1 - age / FEATHER_LIFE)
+            angle = 25 * math.sin(4 * age + i)
+            _feather(p, QPointF(x, y), angle, FEATHER_LENGTH, color)
+        p.end()
 
 
 def plumage(place: float) -> QColor:

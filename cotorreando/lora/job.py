@@ -14,7 +14,7 @@ import numpy as np
 from ..asr import Parakeet, model_dir
 from ..languages import HAND_WRITTEN, LANGUAGES
 from ..paths import MODELS_DIR, PACKAGE_DIR
-from ..vault import VAULT_DIR, reading_path
+from ..vault import VAULT_DIR, reading_path, wipe
 from . import env
 from .align import word_errors
 
@@ -137,14 +137,27 @@ def error_rate(
 
 
 def run(learner, settings, log_line=log.info) -> Result:
-    """The vault must be unlocked. Corrections the audio does not back up are deleted."""
+    """The vault must be unlocked. Corrections the audio does not back up are deleted.
+
+    The decrypted audio and the payload sent to the training process are zeroed on the way out.
+    """
+    rows, audio = _gather(learner.vault)
+    payload = bytearray()
+    try:
+        payload += json.dumps({"key": _session_key(learner.vault), "rows": rows}, ensure_ascii=False).encode("utf-8")
+        payload += b"\n"
+        for samples in audio:
+            payload += memoryview(np.ascontiguousarray(samples, dtype=np.float32)).cast("B")
+        return _train(learner, settings, rows, audio, payload, log_line)
+    finally:
+        wipe(*audio, payload)
+
+
+def _train(learner, settings, rows: list[dict], audio: list[np.ndarray], payload: bytearray, log_line) -> Result:
     vault = learner.vault
-    rows, audio = _gather(vault)
     by_id = {row["id"]: samples for row, samples in zip(rows, audio)}
     records = sum(row["kind"] != "reading" for row in rows)
     steps = min(BASE_STEPS + STEPS_PER_RECORD * records, MAX_STEPS)
-    header = json.dumps({"key": _session_key(vault), "rows": rows}, ensure_ascii=False).encode("utf-8") + b"\n"
-    payload = header + b"".join(samples.astype(np.float32).tobytes() for samples in audio)
     name = time.strftime("voz-%Y%m%d-%H%M")
     out = MODELS_DIR / "adapters" / name
     result = Result()

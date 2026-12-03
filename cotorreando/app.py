@@ -60,6 +60,9 @@ log = logging.getLogger(__name__)
 UPDATE_DELAY_MS = 30_000  # let the app settle before going online
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 WM_QUERYENDSESSION = 0x0011
+WM_ENDSESSION = 0x0016
+WM_POWERBROADCAST = 0x0218
+PBT_APMSUSPEND = 0x0004
 ENDSESSION_CRITICAL = 0x40000000
 
 
@@ -81,16 +84,26 @@ def after_keyword(text: str, keyword: str) -> str | None:
 
 
 class SessionFilter(QAbstractNativeEventFilter):
-    """Lets ``handler`` hold back a shutdown or restart while Windows is asking for permission."""
+    """Watches Windows power and session messages and calls the matching callback.
 
-    def __init__(self, handler):
+    ``on_query_end`` returns True to hold back a shutdown or restart while Windows asks for permission.
+    ``on_suspend`` runs when the computer goes to sleep; ``on_end`` when the session really ends.
+    """
+
+    def __init__(self, on_query_end, on_suspend, on_end):
         super().__init__()
-        self.handler = handler
+        self.on_query_end = on_query_end
+        self.on_suspend = on_suspend
+        self.on_end = on_end
 
     def nativeEventFilter(self, _kind, message):
         msg = wintypes.MSG.from_address(int(message))
-        if msg.message == WM_QUERYENDSESSION and not msg.lParam & ENDSESSION_CRITICAL and self.handler():
+        if msg.message == WM_QUERYENDSESSION and not msg.lParam & ENDSESSION_CRITICAL and self.on_query_end():
             return True, 0
+        if msg.message == WM_POWERBROADCAST and msg.wParam == PBT_APMSUSPEND:
+            self.on_suspend()
+        elif msg.message == WM_ENDSESSION and msg.wParam:
+            self.on_end()
         return False, 0
 
 
@@ -144,7 +157,7 @@ class Cotorreando(QObject):
         self._leaving = False
         self._asking = False
         self.screen = None
-        self._session_filter = SessionFilter(self._on_end_session)
+        self._session_filter = SessionFilter(self._on_end_session, self._lock_vault, self._lock_vault)
         app.installNativeEventFilter(self._session_filter)
 
         self.blob = Blob(self.s.blob_size)
@@ -602,6 +615,13 @@ class Cotorreando(QObject):
         self.s.save()
         if not self.audio:
             self.start_audio()
+
+    # -- vault on sleep and session end ---------------------------------------
+
+    def _lock_vault(self) -> None:
+        """Drops the key from memory. While training runs, _training_over locks it when it ends."""
+        if self.screen is None:
+            self.learner.vault.lock()
 
     # -- training at shutdown -------------------------------------------------
 

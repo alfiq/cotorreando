@@ -80,6 +80,22 @@ def _write(path: Path, data: bytes) -> None:
     temp.replace(path)
 
 
+def wipe(*buffers) -> None:
+    """Overwrite decrypted buffers with zeros once they are no longer needed.
+
+    Only buffers this module can change are handled: ndarrays and bytearrays. None is skipped.
+    """
+    for buf in buffers:
+        if buf is None:
+            continue
+        if isinstance(buf, np.ndarray):
+            buf.fill(0)
+        elif isinstance(buf, bytearray):
+            buf[:] = bytes(len(buf))
+        else:
+            raise TypeError(f"cannot wipe {type(buf).__name__}")
+
+
 def _normal_code(code: str) -> str:
     return "".join(c for c in code.upper() if c.isalnum())
 
@@ -145,13 +161,28 @@ class Vault:
             raise Locked
         return pyrage.decrypt(sealed, [self._identity])  # pyright: ignore[reportAttributeAccessIssue]
 
+    def _open_buffer(self, sealed: bytes) -> bytearray:
+        """Like open, but the working copy is a bytearray the caller can wipe.
+
+        pyrage returns immutable bytes, so its own first copy cannot be zeroed.
+        """
+        return bytearray(self.open(sealed))
+
+    def _decode_json(self, sealed: bytes):
+        buf = self._open_buffer(sealed)
+        try:
+            return json.loads(buf.decode("utf-8"))
+        finally:
+            wipe(buf)
+
     # -- word lists and journal -----------------------------------------------
 
     def load_private(self, name: str, default):
         try:
-            return json.loads(self.open((VAULT_DIR / f"{name}.sealed").read_bytes()).decode("utf-8"))
+            sealed = (VAULT_DIR / f"{name}.sealed").read_bytes()
         except FileNotFoundError:
             return default
+        return self._decode_json(sealed)
 
     def save_private(self, name: str, data) -> None:
         _write(VAULT_DIR / f"{name}.sealed", self.seal(json.dumps(data, ensure_ascii=False).encode("utf-8")))
@@ -164,9 +195,7 @@ class Vault:
         return sum(1 for _ in JOURNAL_DIR.glob("*.sealed"))
 
     def read_events(self) -> list[dict]:
-        return [
-            json.loads(self.open(path.read_bytes()).decode("utf-8")) for path in sorted(JOURNAL_DIR.glob("*.sealed"))
-        ]
+        return [self._decode_json(path.read_bytes()) for path in sorted(JOURNAL_DIR.glob("*.sealed"))]
 
     def clear_events(self) -> None:
         for path in JOURNAL_DIR.glob("*.sealed"):
@@ -180,10 +209,18 @@ class Vault:
         return self.seal(struct.pack("<I", len(head)) + head + pcm)
 
     def _unpack(self, path: Path) -> tuple[dict, np.ndarray]:
-        data = self.open(path.read_bytes())
-        size = struct.unpack("<I", data[:4])[0]
-        meta = json.loads(data[4 : 4 + size].decode("utf-8"))
-        return meta, np.frombuffer(data[4 + size :], np.int16).astype(np.float32) / 32768
+        data = self._open_buffer(path.read_bytes())
+        head = None
+        try:
+            size = struct.unpack("<I", data[:4])[0]
+            head = data[4 : 4 + size]
+            meta = json.loads(head.decode("utf-8"))
+            # astype makes a new array of our own (not a view on data), so the caller may wipe it.
+            samples = np.frombuffer(data, np.int16, offset=4 + size).astype(np.float32)
+            samples /= 32768
+            return meta, samples
+        finally:
+            wipe(head, data)
 
     def add_record(self, meta: dict, audio: np.ndarray) -> str:
         """``meta`` holds at least kind and text, and keeps its time if it brings one.

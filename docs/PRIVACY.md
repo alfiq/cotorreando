@@ -134,3 +134,24 @@ uninstaller. Delete it by hand if you want the space back.
 
 Open an issue at <https://github.com/alfiq/cotorreando/issues>. The code is open, so you don't
 have to take our word for it: everything on this page can be checked in the repository.
+
+## What encryption does not cover
+
+Encryption protects what is stored, but it has limits worth knowing.
+
+- **Trained voice models (`models\adapters`) are not encrypted.** Dictation needs them without
+  asking for the password. Something of your voice and of what you read could be pulled out of
+  them; the table in "What it saves, and where" already says so.
+- **While the vault is open**, the decrypted data and the key live in RAM. Windows can move that
+  memory to the paging file or, when hibernating, to the hibernation file. Both are on disk. Part
+  of that memory is handled by Python or external libraries, and it cannot be erased by hand.
+
+We do our best: the app closes the vault when Windows announces that it is going to sleep, that
+you are signing out or that it is shutting down, and it fills with zeros the decrypted audio it no
+longer uses. A sudden power-off or a power cut gives no warning, and in that case the app cannot
+do anything.
+
+If you want your data never to reach the disk:
+
+- Avoid hibernation. Shut the computer down instead of hibernating it.
+- Encrypt the whole disk with the disk encryption feature your operating system offers.

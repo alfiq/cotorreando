@@ -147,6 +147,20 @@ tanto no hay refuerzo de frases.
 lanza una normal: el mutex existe pero no se puede abrir. Antes se ignoraba y quedaban dos copias
 escribiendo con SendInput a la vez.
 
+### Datos descifrados en memoria
+
+- Los modelos de voz (`models\adapters`) siguen sin cifrar: hacen falta para dictar sin pedir la
+  contraseña al arrancar.
+- La bóveda se cierra cuando Windows avisa que se va a dormir (`PBT_APMSUSPEND`) o que la sesión
+  termina (`WM_ENDSESSION`). Si hay un entrenamiento corriendo no se cierra ahí: el entrenamiento
+  necesita escribir sus veredictos, y `_training_over` la cierra al acabar.
+- El audio y el JSON descifrados pasan por copias propias que se llenan de ceros al terminar
+  (`vault.wipe`). La primera copia que devuelve `pyrage` es `bytes` y no se puede borrar, igual que la
+  llave dentro de `x25519.Identity`.
+- Sin `VirtualLock`: habría que fijar y soltar cada buffer, y Windows limita cuánta memoria se puede
+  fijar. Lo que el cifrado no cubre se explica en `PRIVACIDAD.md`.
+- Sin Windows Hello ni TPM: la bóveda no depende del sistema operativo.
+
 ## Pendientes
 
 - [ ] Confirmar con más grabaciones reales que el LoRA mejora. En el barrido mejoró en 2 de 6
