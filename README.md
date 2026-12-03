@@ -19,6 +19,7 @@ Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palab
 - **Aprende tus palabras y tus correcciones.** Aprende de lo que corriges y de tus palabras difíciles. Es opcional, y lo que guarda va cifrado. Ver [Aprende tus palabras y correcciones](#aprende-tus-palabras-y-correcciones) y [Privacidad](docs/PRIVACIDAD.md).
 - **Todo en tu computadora.** Sin nube, sin cuentas y sin telemetría; tus datos guardados van cifrados. Ver [Privacidad](docs/PRIVACIDAD.md).
 - **Escribe mientras hablas.** El texto sale durante la frase y solo se corrigen las últimas palabras. Ver [La cotorra en pantalla](#la-cotorra-en-pantalla).
+- **Te avisa de un vistazo.** La esfera en pantalla muestra si te oye, si está escribiendo y si está cargando el modelo. Ver [La cotorra en pantalla](#la-cotorra-en-pantalla).
 - **Cuatro modos de escucha.** Micrófono abierto, pulsar para hablar, activación por voz o con «oye cotorro». Ver [Cómo te escucha](#cómo-te-escucha).
 - **Cancela el eco.** Quita el eco de tus bocinas, y si tecleas suelta la frase para no escribirte encima. Ver [Cómo te escucha](#cómo-te-escucha).
 - **25 idiomas**, con puntuación y mayúsculas.
@@ -36,14 +37,13 @@ sobre ONNX Runtime. Entiende 25 idiomas europeos y pone solito la puntuación y 
 
 ## La cotorra en pantalla
 
-Es un círculo que flota encima de todas las ventanas y te dice en qué anda:
+Es una esfera que flota encima de todas las ventanas y te avisa de un vistazo:
 
-| Estado | Cómo se ve |
-|---|---|
-| Desactivado | Gris y quieto. No gasta CPU en animarse. |
-| Escuchando | Verde cotorra, respira tranquila. |
-| Hablando | Se deforma con tu voz y suelta ondas alrededor. |
-| Escribiendo | Pasa por los colores del plumaje: menta, verde, lima, amarillo, naranja y rojo. |
+- **Si te oye.** Cuando hablas, se deforma con tu voz y suelta ondas hacia afuera. Si no salen
+  ondas, no te está oyendo. Desactivada se pone gris y quieta, y no gasta CPU en animarse.
+- **Si está escribiendo.** Mientras pone el texto donde tengas el cursor, su relleno se vuelve
+  tornasol y pasa por los colores del plumaje: menta, verde, lima, amarillo, naranja y rojo.
+- **Si está cargando.** Un anillo gira a su alrededor mientras carga el modelo.
 
 Escucha y escribe al mismo tiempo. El texto sale mientras hablas, con un retraso de ≈0,8 s con GPU
 o ≈1,1 s solo con CPU. Lo que ya quedó definitivo no lo toca: solo corrige las últimas palabras
