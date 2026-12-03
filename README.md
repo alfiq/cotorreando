@@ -1,3 +1,5 @@
+**[English](README.en.md)**
+
 <p align="center">
   <img src="docs/assets/banner.png" alt="Cotorreando: dictado por voz para todo Windows" width="720">
 </p>
