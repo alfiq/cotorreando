@@ -16,7 +16,7 @@ Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palab
 ## Lo que la distingue
 
 - **Aprende tu voz.** Lees 12 textos cortos y se entrena un adaptador LoRA en tu PC. Solo se usa si mejoró el reconocimiento. Ver [Entrenar tu voz](#entrenar-tu-voz-lora).
-- **Aprende tus palabras y tus correcciones.** Aprende de lo que corriges y de tus palabras difíciles. Es opcional, y lo que guarda va cifrado. Ver [Privacidad](docs/PRIVACIDAD.md).
+- **Aprende tus palabras y tus correcciones.** Aprende de lo que corriges y de tus palabras difíciles. Es opcional, y lo que guarda va cifrado. Ver [Aprende tus palabras y correcciones](#aprende-tus-palabras-y-correcciones) y [Privacidad](docs/PRIVACIDAD.md).
 - **Todo en tu computadora.** Sin nube, sin cuentas y sin telemetría; tus datos guardados van cifrados. Ver [Privacidad](docs/PRIVACIDAD.md).
 - **Escribe mientras hablas.** El texto sale durante la frase y solo se corrigen las últimas palabras. Ver [La cotorra en pantalla](#la-cotorra-en-pantalla).
 - **Cuatro modos de escucha.** Micrófono abierto, pulsar para hablar, activación por voz o con «oye cotorro». Ver [Cómo te escucha](#cómo-te-escucha).
@@ -84,11 +84,29 @@ elegiste al empezar (cualquiera de los 25 que entiende el modelo), y con eso se 
 Para entrenar hacen falta PyTorch y NeMo (~6 GB). **No vienen incluidos**: la app te avisa y los
 instala aparte, solo si tú se lo pides. Los detalles están en [docs/LORA.md](docs/LORA.md).
 
+## Aprende tus palabras y correcciones
+
+Cotorreando también aprende de tus palabras. Es opcional: se activa en **Opciones → Privacidad →
+Aprender de mis correcciones**, y necesita que hayas creado una contraseña.
+
+- **Palabras en las que dudó.** Guarda la palabra, sin audio, cuando el modelo duda al reconocerla.
+- **Correcciones.** Si cambias unas palabras por otras que suenan parecido, guarda la frase corregida
+  con su audio. Si reescribes casi todo el texto, no cuenta.
+- **Refuerzo al dictar.** Al dictar, el modelo se inclina por tus palabras y tus correcciones cuando
+  duda entre palabras parecidas (el *boosting*, o impulso). Lo eliges en **Opciones → Modelo →
+  Inclinarse hacia tus palabras**: *Automático* (solo si el entrenamiento de tu voz mide que acierta
+  más con ella), *Siempre* o *Nunca*.
+
+Todo se guarda cifrado en tu computadora, y no sale de ella. Para revisarlo, ve a **Opciones →
+Privacidad → Ver mis datos…**: puedes escuchar, editar o borrar cada corrección, borrarlas todas, o
+quitar palabras de tus listas. Lo que pasa del plazo de «Borrar datos con más de (días)» (180 días de
+fábrica) se borra al abrir la app. Ver [Privacidad](docs/PRIVACIDAD.md).
+
 ## Preguntas frecuentes
 
 **¿Funciona sin internet?** Sí. El reconocimiento de voz es offline: corre en tu computadora.
-Necesitas conexión la primera vez, para bajar los modelos (y el *tokenizer* cuando usas por primera
-vez el impulso de tus palabras) y, si quieres, para entrenar tu voz; fuera de eso solo se conecta, como
+Necesitas conexión la primera vez, para bajar los modelos (y el *tokenizer* la primera vez que usas el
+[refuerzo de tus palabras](#aprende-tus-palabras-y-correcciones)) y, si quieres, para entrenar tu voz; fuera de eso solo se conecta, como
 mucho una vez al día, para ver si hay versión nueva.
 
 **¿En qué se diferencia del dictado de Windows (`Win+H`)?** Según tu versión de Windows y tu
