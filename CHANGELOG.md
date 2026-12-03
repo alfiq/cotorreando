@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.9 — 2026-12-02
+
+- Tus datos cifrados se cierran solos cuando la compu se va a dormir, cierras sesión o la apagas.
+- Cotorreando borra de la memoria el audio y los datos que descifra en cuanto deja de usarlos.
+- La guía de privacidad explica qué no alcanza a proteger el cifrado y cómo cuidarte.
+
 ## 0.1.8 — 2026-11-19
 
 - Si abres Cotorreando como administrador y luego se abre otra copia normal (por ejemplo con
