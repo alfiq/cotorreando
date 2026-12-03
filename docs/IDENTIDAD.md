@@ -124,6 +124,9 @@ Definida en `STYLE` y `apply_theme()` de `cotorreando/dialogs/base.py`.
   franja inferior con los colores de `PLUMAGE`.
 - **Insignias de shields.io**: shields siempre pone el texto en blanco, así que usan variantes
   oscuras.
+- **Demo animada (pendiente)**: `docs/assets/demo.gif`, para el README. Grabar la cotorra con el texto
+  saliendo mientras alguien habla y la esfera cambiando de estado, de 10 a 20 s, 720 px de ancho y
+  menos de 5 MB para que GitHub la muestre bien. Hoy el README la tiene comentada.
 
 | Insignia | Hex | Blanco encima |
 |---|---|---|

@@ -13,6 +13,12 @@
 
 Cotorreando es dictado por voz para Windows que se adapta a tu voz y a tus palabras: aprende tu voz con menos de 3 minutos de lectura. Hablas y el texto aparece donde tengas el cursor: en el navegador, en el editor, en el chat, donde sea. Así de fácil, en casi cualquier programa de Windows.
 
+<!--
+  Demo pendiente: grabar docs/assets/demo.gif (ver docs/IDENTIDAD.md). Debe mostrar el texto saliendo
+  mientras alguien habla y la esferita cambiando de estado (ondas al oír, tornasol al escribir).
+  <p align="center"><img src="docs/assets/demo.gif" alt="Cotorreando escribiendo mientras hablas" width="720"></p>
+-->
+
 ## Lo que la distingue
 
 - **Aprende tu voz.** Lees 12 textos cortos y se entrena un adaptador LoRA en tu PC. Solo se usa si mejoró el reconocimiento. Ver [Entrenar tu voz](#entrenar-tu-voz-lora).
