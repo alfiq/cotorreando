@@ -183,6 +183,13 @@ el job se omite con un aviso. El PR todavía lo revisa winget-pkgs; la versión 
 cuando lo aceptan. No hace falta tocar `winget/manifests/` en cada versión: esa carpeta es
 la referencia de la primera.
 
+En cada PR automático, revisa que los manifiestos es-MX y en-US lleven `PrivacyUrl` y que apunte al
+aviso de la versión nueva (`blob/vX.Y.Z/docs/PRIVACIDAD.md` y `blob/vX.Y.Z/docs/PRIVACY.md`): el
+campo puede heredarse de la versión anterior con la etiqueta vieja. Si falta o quedó atrás,
+corrígelo en la rama del PR. Lo pide la
+[política 1.5.1 de winget](https://learn.microsoft.com/windows/package-manager/package/windows-package-manager-policies#151),
+porque la app usa el micrófono y guarda grabaciones.
+
 ## Actualizar dependencias
 
 Las versiones exactas viven en `requirements.lock`, con hashes SHA-256; `build.ps1` y CI (Python
